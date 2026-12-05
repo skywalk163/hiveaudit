@@ -1,0 +1,32 @@
+{
+  "task": "T-2002",
+  "agent": "raccoon-win",
+  "mode": "exec",
+  "status": "done",
+  "branch": "task/T-2002",
+  "base": "main",
+  "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "exit_code": 0,
+  "timed_out": false,
+  "started_at": "2026-11-21T10:10:00+08:00",
+  "finished_at": "2026-11-21T11:00:00+08:00",
+  "duration_s": 3300.0,
+  "verify": [
+    {
+      "cmd": "python3 -m pytest -q tests/test_t-2002.py",
+      "code": 0,
+      "tail": [
+        "1 passed"
+      ]
+    }
+  ],
+  "summary": "verify 通过",
+  "error": "",
+  "declared_paths": [
+    "scripts/t-2002.py"
+  ],
+  "changed_files": [
+    "scripts/t-2002.py"
+  ],
+  "out_of_paths": []
+}

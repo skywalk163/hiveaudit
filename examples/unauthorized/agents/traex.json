@@ -1,0 +1,23 @@
+{
+  "name": "traex",
+  "host": "traex-host",
+  "command": "",
+  "mode": "exec",
+  "manual": false,
+  "abilities": [
+    "code",
+    "docs"
+  ],
+  "capabilities": [
+    "windows",
+    "gui"
+  ],
+  "repos": {
+    "light": "/work/light",
+    "hive": "/work/hive"
+  },
+  "launch": "",
+  "worktrees": "/work/.hive/wt/traex",
+  "max_concurrency": 1,
+  "created": "2026-10-01T00:00:00+08:00"
+}

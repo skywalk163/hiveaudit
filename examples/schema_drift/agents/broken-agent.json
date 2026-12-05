@@ -1,0 +1,11 @@
+{
+  "name": "broken-agent",
+  "mode": "exec",
+  "abilities": [
+    "code"
+  ],
+  "repos": [
+    "light",
+    "hive"
+  ]
+}

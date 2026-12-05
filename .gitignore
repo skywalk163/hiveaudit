@@ -1,0 +1,11 @@
+# 运行残留
+__pycache__/
+*.pyc
+*.pyo
+_audit/
+
+# 编辑器/办公软件临时文件
+.~lock.*#
+*.swp
+.DS_Store
+__MACOSX/

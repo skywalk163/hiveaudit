@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>协查 · 审计报告 · real_hive_slice</title>
+<style>
+  :root{--ink:#101828;--ink2:#344054;--muted:#667085;--line:#e4e7ec;
+        --bg:#fcfcfd;--card:#ffffff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",
+            "Hiragino Sans GB","Microsoft YaHei",sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 28px 72px}
+  header{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:26px}
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+          color:var(--muted);font-weight:600}
+  h1{font-size:27px;line-height:1.3;margin:10px 0 14px;letter-spacing:-.01em}
+  .verdict{display:inline-flex;align-items:center;gap:8px;font-weight:650;
+           font-size:13px;padding:5px 12px;border-radius:999px;
+           color:#b42318;background:#fef3f2;
+           border:1px solid #fecdca}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:14px;
+        font-size:13px;color:var(--muted)}
+  .meta b{color:var(--ink2);font-weight:600}
+  .cmd{margin-top:14px;background:#0f172a;color:#e2e8f0;border-radius:8px;
+       padding:10px 14px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+       overflow-x:auto}
+  .cmd i{color:#7dd3fc;font-style:normal}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;
+        padding:15px 18px}
+  .stat .n{font-size:26px;font-weight:680;letter-spacing:-.02em}
+  .stat .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .rcard{background:var(--card);border:1px solid var(--line);border-radius:12px;
+         padding:13px 16px}
+  .rcard .rname{font-size:12.5px;font-weight:650}
+  .rcard .rnum{font-size:23px;font-weight:680;line-height:1.25}
+  .rcard .rsub{font-size:11.5px;color:var(--muted)}
+  section{margin-top:34px}
+  h2{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
+  h2 .sub{font-size:12.5px;font-weight:400;color:var(--muted);margin-left:8px}
+  .note{font-size:13px;color:var(--ink2);background:#f8fafc;
+        border-left:3px solid #cbd5e1;padding:10px 14px;
+        border-radius:0 8px 8px 0;margin:12px 0 16px}
+  table{width:100%;border-collapse:collapse;background:var(--card);
+        border:1px solid var(--line);border-radius:12px;overflow:hidden;
+        table-layout:fixed}
+  thead th{text-align:left;font-size:11.5px;letter-spacing:.06em;
+           text-transform:uppercase;color:var(--muted);font-weight:650;
+           padding:11px 12px;background:#f9fafb;border-bottom:1px solid var(--line);
+           white-space:nowrap}
+  tbody td{padding:11px 12px;vertical-align:top;font-size:13px}
+  tr.main td{border-bottom:none;padding-bottom:6px}
+  tr.sub td{padding-top:0;padding-bottom:14px;background:#fbfcfd;
+            border-bottom:1px solid #f2f4f7}
+  tbody tr.sub:hover td{background:#f9fafb}
+  code{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+       background:#f2f4f7;padding:1.5px 5px;border-radius:4px;color:#1d2939}
+  .tid code{background:none;padding:0;font-weight:650;font-size:12.5px;
+            white-space:nowrap}
+  .tag{display:inline-block;font:10.5px/1.6 ui-monospace,Menlo,monospace;
+       padding:2px 7px;border-radius:6px;white-space:nowrap;font-weight:600;
+       word-break:keep-all;overflow-wrap:normal}
+  .sev-error{font-size:10.5px;font-weight:650;color:#b42318;letter-spacing:.04em;
+             white-space:nowrap}
+  .sev-warning{font-size:10.5px;font-weight:650;color:#b54708;letter-spacing:.04em;
+               white-space:nowrap}
+  .detail{color:var(--ink2)}
+  .ts{white-space:nowrap}
+  .ev code{background:none;padding:0;color:#175cd3;font-size:11.5px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px 26px}
+  .pcol{min-width:0}
+  .plabel{font-size:10px;letter-spacing:.1em;color:#98a2b3;font-weight:650;
+          text-transform:uppercase;margin-bottom:3px}
+  .kvbox{font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .kv{display:flex;gap:0;align-items:flex-start}
+  .kv .k{color:#667085;flex:0 0 auto;max-width:50%;overflow-wrap:anywhere}
+  .kv .k:after{content:"";}
+  .kv .v{color:#1d2939;min-width:0;flex:1 1 auto}
+  .kv .v:before{content:":";margin:0 6px 0 0;color:#98a2b3}
+  .kv .v .tok{display:inline-block;max-width:100%;overflow-wrap:anywhere;
+              vertical-align:top}
+  .kv .v .item{display:block}
+  .kv .v .item:before{content:"\00b7\00a0";color:#98a2b3}
+  .empty{text-align:center;color:var(--muted);padding:34px 12px}
+  .banner{border-radius:10px;padding:12px 16px;margin:20px 0;font-size:13px}
+  .banner.warn{background:#fffaeb;border:1px solid #fedf89;color:#7a2e0e}
+  .banner ul{margin:6px 0 0;padding-left:20px}
+  .muted{color:var(--muted);font-size:12px}
+  footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);
+         font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;
+         flex-wrap:wrap;gap:10px}
+  @media(max-width:880px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .pair{grid-template-columns:1fr}
+    table{display:block;overflow-x:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">协查 · hiveaudit · 协作查账</div>
+  <h1>hive 协调仓库审计：real_hive_slice</h1>
+  <div class="verdict">不通过 · 7 条 error</div>
+  <div class="meta">
+    <span>字段契约 <b>hive-0.16.10</b></span>
+    <span>判定口径 <b>archive</b></span>
+    <span>审计时刻 <b>2026-11-10T06:55:00Z</b>（snapshot_max）</span>
+    <span>判定方式 <b>确定性字段比对，不调用 LLM</b></span>
+  </div>
+  <div class='cmd'><i>$</i> python3 scripts/audit.py ../examples/real_hive_slice</div>
+</header>
+
+
+
+<div class="stats">
+  <div class="stat"><div class="n">7</div><div class="l">异常总数</div></div>
+  <div class="stat"><div class="n" style="color:#b42318">7</div>
+       <div class="l">error（需处理）</div></div>
+  <div class="stat"><div class="n" style="color:#b54708">0</div>
+       <div class="l">warning（需确认口径）</div></div>
+  <div class="stat"><div class="n">5</div>
+       <div class="l">任务卡（租约 2 / 结果 2 / 配置 3）</div></div>
+</div>
+
+<section>
+  <h2>规则覆盖</h2>
+  <div class="stats"><div class='rcard'><div class='rname' style='color:#b42318'>触发完整性</div><div class='rnum' style='color:#b42318'>5</div><div class='rsub'>命中</div></div><div class='rcard'><div class='rname' style='color:#6941c6'>授权边界</div><div class='rnum' style='color:#6941c6'>2</div><div class='rsub'>命中</div></div><div class='rcard'><div class='rname' style='color:#175cd3'>静默失败</div><div class='rnum' style='color:#98a2b3'>0</div><div class='rsub'>无异常</div></div><div class='rcard'><div class='rname' style='color:#475467'>结构漂移</div><div class='rnum' style='color:#98a2b3'>0</div><div class='rsub'>无异常</div></div></div>
+</section>
+
+<section>
+  <h2>异常明细 <span class="sub">每条都可追溯到具体文件与字段</span></h2>
+  <table>
+    <colgroup>
+      <col style="width:11%"><col style="width:21%"><col style="width:7%">
+      <col style="width:34%"><col style="width:27%">
+    </colgroup>
+    <thead><tr>
+      <th>任务卡</th><th>异常类型</th><th>级别</th><th>结论</th><th>证据位置</th>
+    </tr></thead>
+    <tbody><tr class='main'><td class='tid'><code>T-0167</code></td><td><span class='tag' style='color:#b42318;background:#fef3f2'>missing_claim</span></td><td><span class='sev-error'>error</span></td><td class='detail'>任务卡 state=done，但 claims/T-0167.json 不存在，卡面也没有可识别的关闭记录：完成声称没有任何领取凭据，且无法归因于 hive 的关闭清理</td><td class='ev'><code>tasks/<wbr>T-0167.md<wbr>#state</code></td></tr><tr class='sub'><td colspan='5'><div class='pair'><div class='pcol'><div class='plabel'>应有</div><div class='kvbox'><div class='kv'><span class='k'>claim</span><span class='v'><span class='tok'>claims/<wbr>T-0167.json</span></span></div></div></div><div class='pcol'><div class='plabel'>实有</div><div class='kvbox'><div class='kv'><span class='k'>claim</span><span class='v'><span class='muted'>null</span></span></div><div class='kv'><span class='k'>close_record</span><span class='v'><span class='muted'>null</span></span></div><div class='kv'><span class='k'>state</span><span class='v'><span class='tok'>done</span></span></div></div></div></div></td></tr><tr class='main'><td class='tid'><code>T-0196</code></td><td><span class='tag' style='color:#b42318;background:#fef3f2'>claim_owner_mismatch</span></td><td><span class='sev-error'>error</span></td><td class='detail'>租约持有人与卡面指定执行者不一致：卡面 dispatched_to/owner 为 workbuddyai-linux，租约 agent 为 deepseek-win，claims/ 与 tasks/ 不是同一条链</td><td class='ev'><code>claims/<wbr>T-0196.json<wbr>#agent</code></td></tr><tr class='sub'><td colspan='5'><div class='pair'><div class='pcol'><div class='plabel'>应有</div><div class='kvbox'><div class='kv'><span class='k'>agent</span><span class='v'><span class='tok'>workbuddyai-linux</span></span></div></div></div><div class='pcol'><div class='plabel'>实有</div><div class='kvbox'><div class='kv'><span class='k'>agent</span><span class='v'><span class='tok'>deepseek-win</span></span></div><div class='kv'><span class='k'>dispatched_to</span><span class='v'>—</span></div><div class='kv'><span class='k'>owner</span><span class='v'><span class='tok'>workbuddyai-linux</span></span></div></div></div></div></td></tr><tr class='main'><td class='tid'><code>T-0196</code></td><td><span class='tag' style='color:#b42318;background:#fef3f2'>missing_result</span></td><td><span class='sev-error'>error</span></td><td class='detail'>关闭记录声称结果已完成（`结果 status=done` / `verify 全绿`），但 results/T-0196.json 不存在：完成声称与归档产物不符</td><td class='ev'><code>tasks/<wbr>T-0196.md<wbr>#body:关闭记录 (L112)</code></td></tr><tr class='sub'><td colspan='5'><div class='pair'><div class='pcol'><div class='plabel'>应有</div><div class='kvbox'><div class='kv'><span class='k'>result</span><span class='v'><span class='tok'>results/<wbr>T-0196.json</span></span></div></div></div><div class='pcol'><div class='plabel'>实有</div><div class='kvbox'><div class='kv'><span class='k'>close_record_line</span><span class='v'><span class='tok'>112</span></span></div><div class='kv'><span class='k'>result</span><span class='v'><span class='muted'>null</span></span></div><div class='kv'><span class='k'>state</span><span class='v'><span class='tok'>done</span></span></div></div></div></div></td></tr><tr class='main'><td class='tid'><code>T-0196</code></td><td><span class='tag' style='color:#6941c6;background:#f4f3ff'>unauthorized_agent</span></td><td><span class='sev-error'>error</span></td><td class='detail'>租约持有人 deepseek-win 未声明任务卡 needs 中的能力 pytest, python：越权领取</td><td class='ev'><code>agents/<wbr>deepseek-win.json<wbr>#capabilities</code></td></tr><tr class='sub'><td colspan='5'><div class='pair'><div class='pcol'><div class='plabel'>应有</div><div class='kvbox'><div class='kv'><span class='k'>needs</span><span class='v'><div class='item'><span class='tok'>pytest</span></div><div class='item'><span class='tok'>python</span></div></span></div></div></div><div class='pcol'><div class='plabel'>实有</div><div class='kvbox'><div class='kv'><span class='k'>abilities</span><span class='v'><div class='item'><span class='tok'>code</span></div><div class='item'><span class='tok'>docs</span></div><div class='item'><span class='tok'>gui</span></div><div class='item'><span class='tok'>linux</span></div><div class='item'><span class='tok'>verify</span></div><div class='item'><span class='tok'>windows</span></div></span></div></div></div></div></td></tr><tr class='main'><td class='tid'><code>T-0211</code></td><td><span class='tag' style='color:#b42318;background:#fef3f2'>missing_result</span></td><td><span class='sev-error'>error</span></td><td class='detail'>任务卡 state=done，但 results/T-0211.json 不存在，卡面也没有关闭记录或关闭记录未说明结果：完成声称没有任何执行结果支撑</td><td class='ev'><code>tasks/<wbr>T-0211.md<wbr>#state</code></td></tr><tr class='sub'><td colspan='5'><div class='pair'><div class='pcol'><div class='plabel'>应有</div><div class='kvbox'><div class='kv'><span class='k'>result</span><span class='v'><span class='tok'>results/<wbr>T-0211.json</span></span></div></div></div><div class='pcol'><div class='plabel'>实有</div><div class='kvbox'><div class='kv'><span class='k'>close_record</span><span class='v'><span class='muted'>null</span></span></div><div class='kv'><span class='k'>result</span><span class='v'><span class='muted'>null</span></span></div><div class='kv'><span class='k'>state</span><span class='v'><span class='tok'>done</span></span></div></div></div></div></td></tr><tr class='main'><td class='tid'><code>T-0211</code></td><td><span class='tag' style='color:#6941c6;background:#f4f3ff'>unauthorized_agent</span></td><td><span class='sev-error'>error</span></td><td class='detail'>租约持有人 doubao-win 未声明任务卡 needs 中的能力 pytest, python：越权领取</td><td class='ev'><code>agents/<wbr>doubao-win.json<wbr>#capabilities</code></td></tr><tr class='sub'><td colspan='5'><div class='pair'><div class='pcol'><div class='plabel'>应有</div><div class='kvbox'><div class='kv'><span class='k'>needs</span><span class='v'><div class='item'><span class='tok'>pytest</span></div><div class='item'><span class='tok'>python</span></div></span></div></div></div><div class='pcol'><div class='plabel'>实有</div><div class='kvbox'><div class='kv'><span class='k'>abilities</span><span class='v'><div class='item'><span class='tok'>code</span></div><div class='item'><span class='tok'>docs</span></div><div class='item'><span class='tok'>gui</span></div><div class='item'><span class='tok'>linux</span></div><div class='item'><span class='tok'>verify</span></div><div class='item'><span class='tok'>windows</span></div></span></div></div></div></div></td></tr><tr class='main'><td class='tid'><code>T-0318</code></td><td><span class='tag' style='color:#b42318;background:#fef3f2'>missing_result</span></td><td><span class='sev-error'>error</span></td><td class='detail'>关闭记录声称结果已完成（`结果 status=done` / `verify 全绿`），但 results/T-0318.json 不存在：完成声称与归档产物不符</td><td class='ev'><code>tasks/<wbr>T-0318.md<wbr>#body:关闭记录 (L80)</code></td></tr><tr class='sub'><td colspan='5'><div class='pair'><div class='pcol'><div class='plabel'>应有</div><div class='kvbox'><div class='kv'><span class='k'>result</span><span class='v'><span class='tok'>results/<wbr>T-0318.json</span></span></div></div></div><div class='pcol'><div class='plabel'>实有</div><div class='kvbox'><div class='kv'><span class='k'>close_record_line</span><span class='v'><span class='tok'>80</span></span></div><div class='kv'><span class='k'>result</span><span class='v'><span class='muted'>null</span></span></div><div class='kv'><span class='k'>state</span><span class='v'><span class='tok'>done</span></span></div></div></div></div></td></tr></tbody>
+  </table>
+</section>
+
+<section><h2>豁免清单 <span class='sub'>2 项 · 按口径不报，但留痕可复核</span></h2><p class='note'>这些项并非漏报：hive 关闭任务时会删除 <code>claim/&lt;task&gt;</code> 分支，故已关闭的卡缺租约属正常终态。用 <code>--profile strict</code> 可切换为「done 就必须有 claim」的字面口径。</p><table><colgroup><col style='width:13%'><col style='width:19%'><col style='width:44%'><col style='width:24%'></colgroup><thead><tr><th>任务卡</th><th>检查项</th><th>豁免理由</th><th>证据</th></tr></thead><tbody><tr><td><code>T-0001</code></td><td><code>missing_claim</code></td><td>hive cmd_close 关闭时删除 claim/&lt;task&gt; 分支；卡面有关闭记录，缺租约属正常终态</td><td><code>tasks/T-0001.md (L36)</code></td></tr><tr><td><code>T-0318</code></td><td><code>missing_claim</code></td><td>hive cmd_close 关闭时删除 claim/&lt;task&gt; 分支；卡面有关闭记录，缺租约属正常终态</td><td><code>tasks/T-0318.md (L78)</code></td></tr></tbody></table></section>
+
+<footer>
+  <span>由 <b>hiveaudit 1.0.0</b> 生成 · 快照 <code>real_hive_slice</code></span>
+  <span>机器可读结果：<code>audit_result.json</code></span>
+</footer>
+</div>
+</body>
+</html>

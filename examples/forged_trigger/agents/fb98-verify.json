@@ -1,0 +1,20 @@
+{
+  "name": "fb98-verify",
+  "host": "fb98-verify-host",
+  "command": "",
+  "mode": "exec",
+  "manual": false,
+  "abilities": [
+    "code"
+  ],
+  "capabilities": [
+    "freebsd"
+  ],
+  "repos": {
+    "light": "/work/light"
+  },
+  "launch": "",
+  "worktrees": "/work/.hive/wt/fb98-verify",
+  "max_concurrency": 1,
+  "created": "2026-10-01T00:00:00+08:00"
+}

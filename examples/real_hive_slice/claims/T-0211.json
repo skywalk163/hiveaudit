@@ -1,0 +1,10 @@
+{
+  "task": "T-0211",
+  "agent": "doubao-win",
+  "claimed_at": "2026-10-31T20:22:47+08:00",
+  "lease_until": "2026-11-01T00:22:47+08:00",
+  "lease_id": "b7a63a39c57d415997159681c2707dbc",
+  "fence": 6,
+  "backend": "git",
+  "host": "DESKTOP-6LFQUO8"
+}

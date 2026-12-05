@@ -1,0 +1,10 @@
+{
+  "task": "T-3003",
+  "agent": "traex",
+  "claimed_at": "2026-11-22T09:04:00+08:00",
+  "lease_until": "2026-11-22T12:04:00+08:00",
+  "lease_id": "t-3003-traex",
+  "fence": 1,
+  "backend": "git",
+  "host": "traex-host"
+}

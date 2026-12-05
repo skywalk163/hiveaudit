@@ -1,0 +1,10 @@
+{
+  "task": "T-3002",
+  "agent": "ghost-agent",
+  "claimed_at": "2026-11-22T10:10:00+08:00",
+  "lease_until": "2026-11-22T13:10:00+08:00",
+  "lease_id": "t-3002-ghost-agent",
+  "fence": 1,
+  "backend": "git",
+  "host": "ghost-agent-host"
+}

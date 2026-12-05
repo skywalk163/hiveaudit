@@ -1,0 +1,10 @@
+{
+  "task": "T-3001",
+  "agent": "win-only",
+  "claimed_at": "2026-11-22T09:10:00+08:00",
+  "lease_until": "2026-11-22T12:10:00+08:00",
+  "lease_id": "t-3001-win-only",
+  "fence": 1,
+  "backend": "git",
+  "host": "win-only-host"
+}

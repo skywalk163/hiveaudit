@@ -1,0 +1,9 @@
+{
+  "task": "T-4001",
+  "agent": "raccoon-win",
+  "claimed_at": "2026-11-23T09:10:00+08:00",
+  "lease_id": "t-4001-raccoon-win",
+  "fence": 1,
+  "backend": "git",
+  "host": "raccoon-win-host"
+}
